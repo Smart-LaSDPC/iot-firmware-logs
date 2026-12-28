@@ -111,6 +111,9 @@ class DeviceLogger {
      */
     static void setTagLevel(const std::string& tag, int level);
 
+    static void logResetReason();
+    static void logWakeupCause();
+
     /**
      * @brief Formata a mensagem e a coloca na fila, sem bloquear.
      *
