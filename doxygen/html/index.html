@@ -138,6 +138,9 @@ $(function() {
 <div class="fragment"><div class="line">deviceLogger.setTagLevel(<span class="stringliteral">&quot;Sensor&quot;</span>, ESP_LOG_WARN);</div>
 </div><!-- fragment --><p>Para usar outra serial, passe-a no construtor e inicie-a antes de <code>begin()</code>:</p>
 <div class="fragment"><div class="line"><span class="keyword">static</span> <a class="code hl_class" href="classDeviceLogger.html">DeviceLogger</a> deviceLogger(16, 3, <span class="keyword">false</span>, Serial2);</div>
+</div><!-- fragment --><p>Para registrar por que o ESP32 reiniciou, chame <code>logResetReason()</code> logo após <code>begin()</code>. Resets normais (power-on, pino externo, software e deep sleep) saem em Debug; os demais, como brownout, panic e watchdog, em Warn. <code>logWakeupCause()</code> registra, em Debug, o que acordou o ESP32 do deep sleep:</p>
+<div class="fragment"><div class="line">deviceLogger.logResetReason();</div>
+<div class="line">deviceLogger.logWakeupCause();</div>
 </div><!-- fragment --><h1><a class="anchor" id="autotoc_md4"></a>
 🏷️ Handles por tag</h1>
 <p>Um handle recebe as mensagens de uma tag no lugar da serial. Permita o recurso no construtor e registre os handles antes de <code>begin()</code>:</p>

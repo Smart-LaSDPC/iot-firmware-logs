@@ -51,7 +51,7 @@
 
     /** @brief Erro: operação que falhou e cujo efeito se perde. Equivale a ESP_LOGE. */
     #define DEVICE_LOGE(tag, format, ...) ESP_LOGE(tag, format, ##__VA_ARGS__)
-    /** @brief Aviso: situação inesperada da qual o nó se recupera sozinho. Equivale a ESP_LOGW. */
+    /** @brief Aviso: situação inesperada da qual o dispositivo se recupera sozinho. Equivale a ESP_LOGW. */
     #define DEVICE_LOGW(tag, format, ...) ESP_LOGW(tag, format, ##__VA_ARGS__)
     /** @brief Informação sobre a operação normal. Equivale a ESP_LOGI. */
     #define DEVICE_LOGI(tag, format, ...) ESP_LOGI(tag, format, ##__VA_ARGS__)

@@ -91,6 +91,13 @@ Para usar outra serial, passe-a no construtor e inicie-a antes de `begin()`:
 static DeviceLogger deviceLogger(16, 3, false, Serial2);
 ```
 
+Para registrar por que o ESP32 reiniciou, chame `logResetReason()` logo após `begin()`. Resets normais (power-on, pino externo, software e deep sleep) saem em Debug; os demais, como brownout, panic e watchdog, em Warn. `logWakeupCause()` registra, em Debug, o que acordou o ESP32 do deep sleep:
+
+```cpp
+deviceLogger.logResetReason();
+deviceLogger.logWakeupCause();
+```
+
 ## 🏷️ Handles por tag
 
 Um handle recebe as mensagens de uma tag no lugar da serial. Permita o recurso no construtor e registre os handles antes de `begin()`:

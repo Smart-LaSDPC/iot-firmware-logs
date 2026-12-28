@@ -1,6 +1,8 @@
 #include "device_logger.h"
 
 #include <cstdio>
+#include <esp_sleep.h>
+#include <esp_system.h>
 
 static constexpr const char* LogTag = "Logger";
 static constexpr uint32_t LogTaskStackSize = configMINIMAL_STACK_SIZE + 1024 * 3;
@@ -13,6 +15,35 @@ static constexpr UBaseType_t LogTaskPriority = 1;
 #define log_task_error(format, ...) log_task_write(E, format, ##__VA_ARGS__)
 
 DeviceLogger* DeviceLogger::_instance = nullptr;
+
+static const char* resetReasonName(esp_reset_reason_t reason) {
+    switch (reason) {
+        case ESP_RST_POWERON: return "power on";
+        case ESP_RST_EXT: return "external pin";
+        case ESP_RST_SW: return "software restart";
+        case ESP_RST_PANIC: return "panic";
+        case ESP_RST_INT_WDT: return "interrupt watchdog";
+        case ESP_RST_TASK_WDT: return "task watchdog";
+        case ESP_RST_WDT: return "other watchdog";
+        case ESP_RST_DEEPSLEEP: return "deep sleep wake up";
+        case ESP_RST_BROWNOUT: return "brownout";
+        default: return "unknown";
+    }
+}
+
+static const char* wakeupCauseName(esp_sleep_wakeup_cause_t cause) {
+    switch (cause) {
+        case ESP_SLEEP_WAKEUP_UNDEFINED: return "not a sleep wake up";
+        case ESP_SLEEP_WAKEUP_EXT0: return "external signal (EXT0)";
+        case ESP_SLEEP_WAKEUP_EXT1: return "external signal (EXT1)";
+        case ESP_SLEEP_WAKEUP_TIMER: return "timer";
+        case ESP_SLEEP_WAKEUP_TOUCHPAD: return "touchpad";
+        case ESP_SLEEP_WAKEUP_ULP: return "ULP program";
+        case ESP_SLEEP_WAKEUP_GPIO: return "GPIO";
+        case ESP_SLEEP_WAKEUP_UART: return "UART";
+        default: return "unknown";
+    }
+}
 
 DeviceLogger::DeviceLogger(
     int logMessageQueueLenght,
@@ -83,6 +114,26 @@ bool DeviceLogger::attatchHandleFunctionToTag(std::string tag, LogMessageFromTag
 
 void DeviceLogger::setTagLevel(const std::string& tag, int level) {
     esp_log_level_set(tag.c_str(), static_cast<esp_log_level_t>(level));
+}
+
+void DeviceLogger::logResetReason() {
+    const esp_reset_reason_t reason = esp_reset_reason();
+    switch (reason) {
+        case ESP_RST_POWERON:
+        case ESP_RST_EXT:
+        case ESP_RST_SW:
+        case ESP_RST_DEEPSLEEP:
+            DEVICE_LOGD(LogTag, "Reset reason: %s (reason %d)", resetReasonName(reason), reason);
+            break;
+        default:
+            DEVICE_LOGW(LogTag, "Abnormal reset reason: %s (reason %d)", resetReasonName(reason), reason);
+            break;
+    }
+}
+
+void DeviceLogger::logWakeupCause() {
+    const esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();
+    DEVICE_LOGD(LogTag, "Wake up cause: %s (cause %d)", wakeupCauseName(cause), cause);
 }
 
 std::string DeviceLogger::getTagFromMessage(const LogMessage& message) {
